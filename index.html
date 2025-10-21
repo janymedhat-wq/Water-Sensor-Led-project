@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Leak Detection System Documentation</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // No custom theme colors in Tailwind config, we'll use CSS variables for theme switching
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // Use the Inter font, but keep the monospaced font for the body as requested by the aesthetic
+                        'title': ['Inter', 'sans-serif'],
+                        'mono': ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Load MathJax for rendering LaTeX expressions -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script"></script>
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']] // Configure $ as the inline math delimiter
+        },
+        svg: {
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <style>
+        /* Define the default (Light) theme colors using CSS variables */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --secondary-bg: #f5f5f5; /* Off-white for section backgrounds */
+            --border-color: #000000;
+            --code-text: #000000; /* Pure Black for code in light mode */
+            --highlight-color: #059669; /* Green for water/alarm emphasis */
+        }
+
+        /* Define the Dark theme colors */
+        [data-theme="dark"] {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --secondary-bg: #111111; /* Dark gray/black for section backgrounds */
+            --border-color: #ffffff;
+            --code-text: #ffffff; /* Pure White for code in dark mode */
+            --highlight-color: #34d399; /* Brighter green for water/alarm emphasis */
+        }
+
+        /* Apply the clean, monospaced font to the entire body and enable smooth transition */
+        body {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace;
+            text-transform: uppercase;
+            line-height: 1.6;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            /* Smooth color transition for a clean theme change */
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Use variables for border colors */
+        .hr-separator {
+            border-top: 2px solid var(--border-color);
+        }
+        .code-block {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid var(--border-color);
+            padding: 1.5rem;
+            line-height: 1.5;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            background-color: var(--secondary-bg); /* Use secondary BG for code block */
+            color: var(--code-text); /* Code text color (Now white in dark mode) */
+        }
+        /* Custom scrollbar using theme variables */
+        .code-block::-webkit-scrollbar { width: 8px; }
+        .code-block::-webkit-scrollbar-thumb {
+            background-color: var(--border-color);
+            border-radius: 0;
+        }
+        .code-block::-webkit-scrollbar-track {
+            background-color: var(--secondary-bg);
+        }
+
+        /* Responsive Iframe container with a strong border */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            max-width: 100%;
+            border: 4px solid var(--border-color);
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Schematic and Learning container styling */
+        .component-box {
+            padding: 0.5rem;
+            border: 4px solid var(--border-color);
+            background-color: var(--secondary-bg);
+            transition: background-color 0.5s ease;
+        }
+        .text-default {
+            color: var(--text-color);
+        }
+        .bg-default-button {
+            background-color: var(--border-color);
+            color: var(--bg-color);
+        }
+        .border-default {
+            border-color: var(--border-color);
+        }
+        .highlight-text {
+            color: var(--highlight-color);
+        }
+    </style>
+</head>
+<body data-theme="dark" class="min-h-screen p-6 sm:p-12 md:p-16">
+
+    <!-- Main Content Container (Centered and Max Width) -->
+    <div class="max-w-5xl mx-auto space-y-16 sm:space-y-24">
+
+        <!-- Header and Introduction Section (Enhanced for responsiveness) -->
+        <header class="text-center py-8">
+            <h1 class="font-title text-5xl sm:text-7xl md:text-8xl font-extrabold mb-10 tracking-widest leading-none text-default">
+                WATER LEAK DETECTOR
+            </h1>
+            <p class="text-base sm:text-lg leading-relaxed max-w-3xl mx-auto border-default border-t-2 border-b-2 py-5 px-2" style="color: var(--text-color); opacity: 0.7;">
+                THIS DOCUMENTATION DETAILS THE <b>WATER DETECTION ALARM SYSTEM</b> PROJECT, UTILIZING A RESISTIVE SENSOR TO DETECT MOISTURE AND TRIGGER VISUAL (LED) AND AUDITORY (BUZZER) ALARMS.
+            </p>
+        </header>
+
+        <!-- Navigation Links and Theme Toggle -->
+        <nav class="flex flex-wrap justify-center items-center space-x-4 sm:space-x-10 text-xl font-bold">
+            <a href="#code" class="p-3 hover:opacity-70 transition duration-300 ease-in-out hover:scale-105 active:scale-95 underline underline-offset-4" style="color: var(--text-color);">
+                CODE
+            </a>
+            <a href="#schematic" class="p-3 hover:opacity-70 transition duration-300 ease-in-out hover:scale-105 active:scale-95 underline underline-offset-4" style="color: var(--text-color);">
+                SCHEMATIC
+            </a>
+            <a href="#video" class="p-3 hover:opacity-70 transition duration-300 ease-in-out hover:scale-105 active:scale-95 underline underline-offset-4" style="color: var(--text-color);">
+                VIDEO
+            </a>
+            <a href="#learning" class="p-3 hover:opacity-70 transition duration-300 ease-in-out hover:scale-105 active:scale-95 underline underline-offset-4" style="color: var(--text-color);">
+                LEARNING
+            </a>
+            <!-- THEME TOGGLE BUTTON -->
+            <button id="themeToggleBtn" onclick="toggleTheme()" class="p-3 text-sm font-bold border-2 border-default transition duration-300 ease-in-out hover:scale-105 active:scale-95 hover:bg-opacity-80" style="color: var(--text-color); border-color: var(--border-color);">
+                DARK / LIGHT
+            </button>
+        </nav>
+
+        <!-- Horizontal Rule Separator -->
+        <hr class="hr-separator my-10">
+
+        <!-- CODE Section -->
+        <section id="code" class="p-2 sm:p-0">
+            <h2 class="text-3xl sm:text-4xl font-title font-extrabold tracking-widest mb-6 text-default">SOURCE CODE (ARDUINO)</h2>
+            <p class="text-gray-300 mb-6 text-center max-w-2xl mx-auto" style="color: var(--text-color); opacity: 0.7;">
+                THE SKETCH READS THE ANALOG VALUE FROM THE SENSOR AND ACTIVATES THE **LED AND BUZZER** WHEN THE MOISTURE READING EXCEEDS THE DEFINED THRESHOLD.
+            </p>
+
+            <div class="relative">
+                <button
+                    id="copyCodeBtn"
+                    class="absolute top-0 right-0 px-3 py-1 text-xs font-semibold transition duration-300 z-10 bg-default-button hover:opacity-80"
+                    onclick="copyCode()">
+                    COPY CODE
+                </button>
+                <div id="copyMessage" class="absolute top-0 right-24 text-sm opacity-0 transition-opacity duration-300" style="color: var(--text-color);">COPIED!</div>
+
+                <pre class="code-block"><code class="language-cpp" id="projectCode">// Water Detection Alarm System
+const int sensorPin = A0; // Analog pin for the water sensor
+const int ledPin = 8;     // Digital pin for the LED alarm
+const int buzzerPin = 9;  // Digital pin for the piezo buzzer alarm
+
+// Define the threshold for water detection. 
+// Values will typically drop below this number when wet (more conductivity).
+const int WET_THRESHOLD = 500; 
+
+void setup() {
+  // Set output pins for the alarm components
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  
+  // Start serial communication for debugging/monitoring
+  Serial.begin(9600);
+  Serial.println("--- WATER DETECTOR ONLINE ---");
+}
+
+void loop() {
+  // Read the raw analog value (0 to 1023)
+  int waterValue = analogRead(sensorPin); 
+  
+  Serial.print("Sensor Value: ");
+  Serial.println(waterValue);
+
+  // Check if the sensor reading indicates water presence
+  if (waterValue < WET_THRESHOLD) {
+    // Water detected: Activate visual and audio alarms
+    digitalWrite(ledPin, HIGH);
+    tone(buzzerPin, 1000); // 1 kHz continuous tone
+    
+    // Print critical alarm message to Serial Monitor
+    Serial.println("!!! ALARM: WATER LEAK DETECTED !!!");
+  } else {
+    // Dry state: Deactivate alarms
+    digitalWrite(ledPin, LOW);
+    noTone(buzzerPin);
+    
+    Serial.println("System Monitoring... Dry.");
+  }
+
+  // Wait briefly before checking the sensor again
+  delay(500); 
+}
+                </code></pre>
+            </div>
+        </section>
+
+        <!-- Horizontal Rule Separator -->
+        <hr class="hr-separator my-10">
+
+        <!-- SCHEMATIC Section -->
+        <section id="schematic" class="p-2 sm:p-0">
+            <h2 class="text-3xl sm:text-4xl font-title font-extrabold tracking-widest mb-6 text-default">CIRCUIT SCHEMATIC</h2>
+            <p class="text-gray-300 mb-6 text-center max-w-2xl mx-auto" style="color: var(--text-color); opacity: 0.7;">
+                THE SCHEMATIC FOCUSES ON INTERFACING THE ANALOG WATER SENSOR WITH THE ARDUINO AND CONNECTING THE TWO OUTPUT ALARM DEVICES.
+            </p>
+            <!-- Scrollable container for the Schematic Image/Sketch -->
+            <div class="component-box overflow-auto max-h-[600px] w-full">
+                <!-- Image source updated to reference the uploaded file. -->
+                <img
+                    src="sketch.png"
+                    alt="Circuit Schematic Sketch for Water Leak Detector"
+                    class="w-auto h-auto min-w-full"
+                    onerror="this.onerror=null; this.src='https://placehold.co/800x600/111111/ffffff?text=WATER+DETECTOR+SCHEMATIC+SKETCH+LOAD+FAILED'"
+                />
+            </div>
+            <ul class="list-none text-sm mt-8 text-gray-400 space-y-2 max-w-xl mx-auto">
+                <li class="border-b border-gray-800 pb-2" style="border-color: var(--border-color); opacity: 0.7;">
+                    <span class="font-bold text-default">Water Sensor:</span> Sensor Analog Pin $\rightarrow$ Arduino **Analog Pin A0**. Sensor VCC $\rightarrow$ 5V. Sensor GND $\rightarrow$ GND.
+                </li>
+                <li class="border-b border-gray-800 pb-2" style="border-color: var(--border-color); opacity: 0.7;">
+                    <span class="font-bold text-default">LED Alarm:</span> Digital Pin (D8) $\rightarrow$ Current Limiting Resistor ($\approx 220 \Omega$) $\rightarrow$ LED Anode $\rightarrow$ LED Cathode $\rightarrow$ GND.
+                </li>
+                <li class="border-b border-gray-800 pb-2" style="border-color: var(--border-color); opacity: 0.7;">
+                    <span class="font-bold text-default">Piezo Buzzer:</span> Digital Pin (D9) $\rightarrow$ Buzzer (+) $\rightarrow$ Buzzer (-) $\rightarrow$ GND.
+                </li>
+            </ul>
+        </section>
+
+        <!-- Horizontal Rule Separator -->
+        <hr class="hr-separator my-10">
+
+        <!-- VIDEO Section -->
+        <section id="video" class="p-2 sm:p-0">
+            <h2 class="text-3xl sm:text-4xl font-title font-extrabold tracking-widest mb-6 text-default">EXECUTION VIDEO</h2>
+            <p class="text-gray-300 mb-8 text-center max-w-3xl mx-auto" style="color: var(--text-color); opacity: 0.7;">
+                DEMONSTRATION OF THE SENSOR DRY STATE, TRANSITIONING TO THE WET STATE, AND THE SIMULTANEOUS ACTIVATION OF THE LED AND BUZZER ALARMS.
+            </p>
+
+            <div class="space-y-6">
+                <!-- Dual Container for Side-by-Side View -->
+                <div class="flex flex-col md:flex-row md:space-x-8 space-y-8 md:space-y-0">
+                    
+                    <!-- Left Video Container: Focus on Sensor Input / Serial Data -->
+                    <div class="md:w-1/2">
+                        <div class="video-container">
+                            <!-- Video 1: Sensor/Code View -->
+                            <iframe
+                                src="video1.mp4"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen
+                                title="Sensor Input and Serial Monitor View"
+                                loading="lazy">
+                            </iframe>
+                        </div>
+                        <p class="text-center text-xs mt-2" style="color: var(--text-color); opacity: 0.7;">
+                            LIVE SENSOR INPUT & ALARM LOGIC DISPLAY.
+                        </p>
+                    </div>
+
+                    <!-- Right Video Container: Focus on Circuit / Output Devices -->
+                    <div class="md:w-1/2">
+                        <div class="video-container">
+                            <!-- Video 2: Circuit/Output View -->
+                            <iframe
+                                src="video2.mp4"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen
+                                title="LED and Buzzer Output Demonstration"
+                                loading="lazy">
+                            </iframe>
+                        </div>
+                        <p class="text-center text-xs mt-2" style="color: var(--text-color); opacity: 0.7;">
+                            LED \& BUZZER PHYSICAL ALARM ACTIVATION.
+                        </p>
+                    </div>
+                </div>
+
+                <p class="text-center text-xs mt-4" style="color: var(--text-color); opacity: 0.7;">
+                    SYNCHRONIZED VIEW OF THE SYSTEM'S INPUT (LEFT) AND OUTPUT (RIGHT).
+                </p>
+            </div>
+        </section>
+
+        <!-- Horizontal Rule Separator -->
+        <hr class="hr-separator my-10">
+
+        <!-- LEARNING Section (Integrated into the minimalist design) -->
+        <section id="learning" class="p-2 sm:p-0">
+            <h2 class="text-3xl sm:text-4xl font-title font-extrabold tracking-widest mb-6 text-default">KEY LEARNING OUTCOMES</h2>
+            <p class="text-gray-300 mb-10 text-center max-w-3xl mx-auto" style="color: var(--text-color); opacity: 0.7;">
+                THE FOLLOWING CONCEPTS WERE MASTERED DURING THE DEVELOPMENT AND PROTOTYPING OF THIS BASIC ENVIRONMENTAL MONITORING SYSTEM.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Learning 1: Analog Sensor Interfacing -->
+                <div class="component-box p-5 border-l-4 border-l-cyan-500 hover:shadow-lg transition duration-300">
+                    <h4 class="text-xl font-bold mb-2 highlight-text">ANALOG SENSOR INTERFACING</h4>
+                    <p class="text-sm" style="color: var(--text-color);">
+                        UNDERSTANDING AND READING CONTINUOUS ANALOG DATA FROM THE WATER SENSOR USING THE `analogRead()` FUNCTION, MAPPING MOISTURE TO A DIGITAL VALUE (0-1023).
+                    </p>
+                </div>
+                <!-- Learning 2: Threshold Logic and State Management -->
+                <div class="component-box p-5 border-l-4 border-l-lime-500 hover:shadow-lg transition duration-300">
+                    <h4 class="text-xl font-bold mb-2 highlight-text">THRESHOLD LOGIC AND STATE MANAGEMENT</h4>
+                    <p class="text-sm" style="color: var(--text-color);">
+                        IMPLEMENTING A SIMPLE IF/ELSE STRUCTURE BASED ON A PRE-DEFINED THRESHOLD ($WET\_THRESHOLD$) TO SWITCH THE SYSTEM BETWEEN MONITORING AND ALARM STATES.
+                    </p>
+                </div>
+                <!-- Learning 3: Digital Output and Toning -->
+                <div class="component-box p-5 border-l-4 border-l-orange-500 hover:shadow-lg transition duration-300">
+                    <h4 class="text-xl font-bold mb-2 highlight-text">DIGITAL OUTPUT AND TONING</h4>
+                    <p class="text-sm" style="color: var(--text-color);">
+                        CONTROLLING DIGITAL OUTPUTS (LED WITH `digitalWrite()`) AND GENERATING ALARM FREQUENCIES (BUZZER WITH `tone()` AND `noTone()`) FOR EFFECTIVE ALARM SIGNALING.
+                    </p>
+                </div>
+                <!-- Learning 4: Serial Debugging -->
+                <div class="component-box p-5 border-l-4 border-l-indigo-500 hover:shadow-lg transition duration-300">
+                    <h4 class="text-xl font-bold mb-2 highlight-text">REAL-TIME SERIAL DEBUGGING</h4>
+                    <p class="text-sm" style="color: var(--text-color);">
+                        UTILIZING THE `Serial.print()` FUNCTIONS TO MONITOR THE RAW SENSOR DATA AND DEBUG THE ALARM'S ACTIVATION LOGIC IN REAL-TIME.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Horizontal Rule Separator -->
+        <hr class="hr-separator my-10">
+
+        <!-- Footer -->
+        <footer class="text-center py-6 text-xs" style="color: var(--text-color); opacity: 0.7;">
+            <p>&copy; 2025 WATER LEAK DETECTION PROJECT. DOCUMENTATION FOR ELECTRONICS AND EMBEDDED SYSTEMS.</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript for Theme Toggle and Copy Code functionality -->
+    <script>
+        // Set the initial theme based on localStorage or default to 'dark'
+        function setupTheme() {
+            // Default to dark mode as it fits the initial aesthetic
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+
+            // Set button text initially
+            const currentTheme = document.body.getAttribute('data-theme');
+            const otherTheme = currentTheme === 'light' ? 'DARK' : 'LIGHT';
+            document.getElementById('themeToggleBtn').innerText = currentTheme.toUpperCase() + ' / ' + otherTheme;
+        }
+
+        // Toggle the theme between light and dark and save the preference
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            document.getElementById('themeToggleBtn').innerText = newTheme.toUpperCase() + ' / ' + (currentTheme === 'light' ? 'LIGHT' : 'DARK');
+        }
+
+        // JavaScript for the Copy Code button functionality
+        function copyCode() {
+            const codeElement = document.getElementById('projectCode');
+            const codeToCopy = codeElement.innerText;
+            const copyMessage = document.getElementById('copyMessage');
+
+            // Use document.execCommand('copy') for better compatibility in iframe environments
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = codeToCopy;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                // Show success message
+                copyMessage.classList.add('opacity-100');
+                setTimeout(() => {
+                    copyMessage.classList.remove('opacity-100');
+                }, 1500);
+
+            } catch (err) {
+                console.error('FAILED TO COPY TEXT: ', err);
+            }
+        }
+
+        // Function to set up smooth scrolling for internal nav links
+        function setupSmoothScrolling() {
+            document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+
+                    if (targetElement) {
+                        // Use smooth behavior for scrolling
+                        targetElement.scrollIntoView({
+                            behavior: 'smooth'
+                        });
+                        // Optionally update URL hash without jumping (for bookmarks/history)
+                        if (history.pushState) {
+                            history.pushState(null, null, targetId);
+                        } else {
+                            window.location.hash = targetId;
+                        }
+                    }
+                });
+            });
+        }
+
+        // Initialize all necessary scripts
+        function init() {
+            setupTheme();
+            setupSmoothScrolling();
+        }
+
+        // Run init on window load
+        window.onload = init;
+    </script>
+</body>
+</html>
